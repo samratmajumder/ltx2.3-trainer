@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.py[cod]
+data/
+vendor/
+.env
+config.yaml

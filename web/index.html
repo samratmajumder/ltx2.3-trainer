@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LTX Studio</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main id="loginView" class="login hidden">
+      <form id="loginForm" class="login-panel">
+        <h1>LTX Studio</h1>
+        <label>
+          Password
+          <input id="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit">Sign in</button>
+        <p id="loginError" class="error"></p>
+      </form>
+    </main>
+
+    <div id="appView" class="app hidden">
+      <aside class="sidebar">
+        <div class="brand">
+          <strong>LTX Studio</strong>
+          <span id="dryRunBadge">Dry run</span>
+        </div>
+        <nav>
+          <button class="nav active" data-view="dashboard">System</button>
+          <button class="nav" data-view="generate">Generate</button>
+          <button class="nav" data-view="datasets">Datasets</button>
+          <button class="nav" data-view="training">Training</button>
+          <button class="nav" data-view="models">Models</button>
+          <button class="nav" data-view="history">History</button>
+        </nav>
+        <button id="logoutBtn" class="ghost">Sign out</button>
+      </aside>
+
+      <section class="content">
+        <header class="topbar">
+          <div>
+            <h1 id="viewTitle">System</h1>
+            <p id="statusLine"></p>
+          </div>
+          <button id="refreshBtn" class="icon-btn" title="Refresh">Refresh</button>
+        </header>
+
+        <section id="dashboard" class="view active">
+          <div class="grid two">
+            <section class="panel">
+              <h2>GPU</h2>
+              <div id="gpuList" class="list"></div>
+            </section>
+            <section class="panel">
+              <h2>Recommendation</h2>
+              <div id="recommendation"></div>
+            </section>
+          </div>
+        </section>
+
+        <section id="generate" class="view">
+          <form id="generateForm" class="panel form-grid">
+            <label>
+              Mode
+              <select name="mode">
+                <option value="text_to_video">Text to video</option>
+                <option value="image_to_video">Image to video</option>
+              </select>
+            </label>
+            <label>
+              Preset
+              <select name="preset" id="inferencePreset"></select>
+            </label>
+            <label>
+              Model
+              <select name="model_variant" id="modelVariant"></select>
+            </label>
+            <label class="wide">
+              Prompt
+              <textarea name="prompt" rows="4" required></textarea>
+            </label>
+            <label>
+              Reference image
+              <input id="referenceImage" type="file" accept="image/*" />
+            </label>
+            <label>
+              LoRA
+              <select id="loraSelect">
+                <option value="">No LoRA</option>
+              </select>
+            </label>
+            <label>
+              Custom LoRA path
+              <input name="lora_path" id="loraPath" placeholder="/path/to/character.safetensors" />
+            </label>
+            <label>
+              Width
+              <input name="width" type="number" min="32" step="32" value="960" />
+            </label>
+            <label>
+              Height
+              <input name="height" type="number" min="32" step="32" value="544" />
+            </label>
+            <label>
+              Seconds
+              <input name="seconds" type="number" min="1" max="20" step="0.5" value="5" />
+            </label>
+            <label>
+              FPS
+              <input name="fps" type="number" min="8" max="60" value="24" />
+            </label>
+            <label>
+              Steps
+              <input name="steps" type="number" min="4" max="60" value="12" />
+            </label>
+            <label>
+              Seed
+              <input name="seed" type="number" value="-1" />
+            </label>
+            <label>
+              LoRA scale
+              <input name="lora_scale" type="number" min="0" max="2" step="0.05" value="1" />
+            </label>
+            <label>
+              Quantization
+              <select name="quantization">
+                <option value="fp8-cast">fp8-cast</option>
+                <option value="bf16">bf16</option>
+                <option value="fp8-scaled-mm">fp8-scaled-mm</option>
+              </select>
+            </label>
+            <button class="primary wide" type="submit">Queue generation</button>
+          </form>
+        </section>
+
+        <section id="datasets" class="view">
+          <div class="grid two">
+            <form id="datasetForm" class="panel">
+              <h2>New Dataset</h2>
+              <label>
+                Name
+                <input name="name" required />
+              </label>
+              <label>
+                Files
+                <input name="files" type="file" accept="image/*,video/*,.txt" multiple required />
+              </label>
+              <button class="primary" type="submit">Upload</button>
+            </form>
+            <section class="panel">
+              <h2>Datasets</h2>
+              <div id="datasetList" class="list"></div>
+            </section>
+          </div>
+          <section id="assetPanel" class="panel hidden">
+            <div class="panel-header">
+              <h2>Assets</h2>
+              <div class="inline-actions">
+                <input id="captionIdentity" value="CHARACTER_TOKEN" aria-label="Identity token" />
+                <button id="autoCaptionBtn" class="ghost">Annotate missing</button>
+              </div>
+            </div>
+            <div id="assetList" class="asset-list"></div>
+          </section>
+        </section>
+
+        <section id="training" class="view">
+          <form id="trainingForm" class="panel form-grid">
+            <label>
+              Dataset
+              <select name="dataset_id" id="trainingDataset"></select>
+            </label>
+            <label>
+              Preset
+              <select name="preset" id="trainingPreset"></select>
+            </label>
+            <label>
+              Identity token
+              <input name="identity_token" value="CHARACTER_TOKEN" />
+            </label>
+            <label>
+              Rank
+              <input name="rank" type="number" placeholder="preset" />
+            </label>
+            <label>
+              Alpha
+              <input name="alpha" type="number" placeholder="preset" />
+            </label>
+            <label>
+              Learning rate
+              <input name="learning_rate" type="number" step="0.00001" placeholder="preset" />
+            </label>
+            <label>
+              Epochs
+              <input name="epochs" type="number" placeholder="preset" />
+            </label>
+            <label>
+              Batch size
+              <input name="batch_size" type="number" placeholder="preset" />
+            </label>
+            <label>
+              Resolution
+              <input name="resolution" type="number" step="32" placeholder="preset" />
+            </label>
+            <button class="primary wide" type="submit">Queue training</button>
+          </form>
+        </section>
+
+        <section id="models" class="view">
+          <section class="panel">
+            <h2>Model Files</h2>
+            <div id="modelList" class="list"></div>
+          </section>
+        </section>
+
+        <section id="history" class="view">
+          <section class="panel">
+            <div class="panel-header">
+              <h2>Generation History</h2>
+              <button id="clearHistoryBtn" class="danger">Clear</button>
+            </div>
+            <div id="historyList" class="list"></div>
+          </section>
+          <section class="panel">
+            <h2>Jobs</h2>
+            <div id="jobList" class="list"></div>
+          </section>
+        </section>
+      </section>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
